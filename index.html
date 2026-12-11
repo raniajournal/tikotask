@@ -709,7 +709,7 @@
       flex-shrink: 0;
     }
 
-    /* Dedicated Parent Action Row inside Pending Pill (Never Squeezes Title!) */
+    /* Dedicated Parent Action Row inside Pending Pill */
     .chore-pill-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -936,7 +936,7 @@
       transform: rotate(-4deg);
     }
 
-    /* Form Controls in Manage (1-col on Phone, 2-col on Tablet/Wide — Zero Overflow!) */
+    /* Form Controls in Manage */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -1698,18 +1698,30 @@
       return state.categories.find(c => c.id === catId) || { id: "none", name: "Other", color: "#E5E7EB" };
     }
 
+    function isOnceCompleted(kid, ch) {
+      if (ch.repeatType !== "once") return false;
+      const minDate = ch.activeFrom || "";
+      return kid.logs.some(
+        l => l.choreId === ch.id && (l.status === "approved" || l.status === "paid") && l.date >= minDate
+      );
+    }
+
     function getChoresForDate(kid, dateStr) {
       return kid.chores.filter(ch => {
         if (!ch.isActive) {
           return kid.logs.some(l => l.choreId === ch.id && l.date === dateStr);
         }
         if (ch.repeatType === "once") {
+          const minDate = ch.activeFrom || "";
+          if (minDate && dateStr < minDate) {
+            return kid.logs.some(l => l.choreId === ch.id && l.date === dateStr);
+          }
           const hasLogToday = kid.logs.some(l => l.choreId === ch.id && l.date === dateStr);
           if (hasLogToday) return true;
-          const completedEarlier = kid.logs.some(
-            l => l.choreId === ch.id && (l.status === "approved" || l.status === "paid") && l.date < dateStr
+          const completedSinceActive = kid.logs.some(
+            l => l.choreId === ch.id && (l.status === "approved" || l.status === "paid") && l.date >= minDate && l.date < dateStr
           );
-          return !completedEarlier;
+          return !completedSinceActive;
         }
         return true;
       });
@@ -2280,16 +2292,21 @@
             <div class="panel-title"><span>📋 ${escHtml(kid.name)}'s Chore List (${kid.chores.filter(c => c.isActive).length})</span></div>
             ${kid.chores.filter(c => c.isActive).map(ch => {
               const cat = getCat(ch.categoryId);
+              const doneOnce = isOnceCompleted(kid, ch);
+              const schedLabel = ch.repeatType === "once"
+                ? (doneOnce ? "Once (✓ Done)" : "Once (Active)")
+                : "Daily";
               return `
                 <div class="manage-list-item">
                   <div style="display:flex; align-items:center; gap:10px; min-width:0;">
                     <span style="width:36px; height:36px; border-radius:50%; background:${escHtml(cat.color)}; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;">${escHtml(ch.emoji)}</span>
                     <div style="min-width:0;">
                       <div style="font-weight:800; font-size:0.88rem; overflow-wrap:break-word;">${escHtml(ch.title)}</div>
-                      <div style="font-size:0.73rem; color:var(--muted); margin-top:2px;">${escHtml(cat.name)} • ${ch.fee > 0 ? formatRp(ch.fee) : "Rp 0 (Habit)"} • ${ch.repeatType === "once" ? "Once" : "Daily"}</div>
+                      <div style="font-size:0.73rem; color:var(--muted); margin-top:2px;">${escHtml(cat.name)} • ${ch.fee > 0 ? formatRp(ch.fee) : "Rp 0 (Habit)"} • ${schedLabel}</div>
                     </div>
                   </div>
-                  <div style="display:flex; gap:6px; flex-shrink:0;">
+                  <div style="display:flex; gap:6px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end;">
+                    ${doneOnce ? `<button class="pill-btn emerald" style="padding:6px 10px; font-size:0.74rem;" onclick="TikoApp.reactivateChore('${ch.id}')">🔄 Again</button>` : ""}
                     <button class="pill-btn soft" onclick="TikoApp.startEditChore('${ch.id}')">✏️</button>
                     <button class="pill-btn danger" onclick="TikoApp.deleteChore('${ch.id}')">🗑️</button>
                   </div>
@@ -2724,13 +2741,38 @@
         const kid = activeKid();
         if (ui.editingChoreId) {
           const ch = kid.chores.find(c => c.id === ui.editingChoreId);
-          if (ch) Object.assign(ch, { title, emoji, fee, categoryId, repeatType });
+          if (ch) {
+            Object.assign(ch, { title, emoji, fee, categoryId, repeatType });
+            if (repeatType === "once" && !ch.activeFrom) ch.activeFrom = todayStr();
+          }
           ui.editingChoreId = null;
           showToast("Chore updated!");
         } else {
-          kid.chores.push({ id: uid("ch"), title, emoji, fee, categoryId, repeatType, isActive: true });
+          kid.chores.push({
+            id: uid("ch"),
+            title,
+            emoji,
+            fee,
+            categoryId,
+            repeatType,
+            activeFrom: repeatType === "once" ? todayStr() : "",
+            isActive: true
+          });
           showToast("Chore added! ✨");
         }
+        persistState();
+        renderAll();
+      },
+
+      reactivateChore(id) {
+        const kid = activeKid();
+        const ch = kid.chores.find(c => c.id === id);
+        if (!ch) return;
+        ch.isActive = true;
+        ch.activeFrom = todayStr();
+        ui.selectedDate = todayStr();
+        playPop("chime");
+        showToast(`"${ch.title}" active again for Today! 🔄`);
         persistState();
         renderAll();
       },
