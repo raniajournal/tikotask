@@ -1,0 +1,18 @@
+{
+  "name": "TikoTask",
+  "short_name": "TikoTask",
+  "description": "Fun English Chore & Allowance Sticker Board for Kids",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFDF7",
+  "theme_color": "#065F46",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
