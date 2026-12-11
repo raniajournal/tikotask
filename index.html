@@ -82,7 +82,7 @@
     .mobile-header {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .top-bar {
@@ -168,6 +168,7 @@
       box-shadow: var(--shadow-sticker);
       font-size: 0.82rem;
       font-weight: 600;
+      flex-wrap: wrap;
     }
 
     .sync-banner.synced {
@@ -175,45 +176,69 @@
       color: var(--emerald);
     }
 
-    /* Kid Switcher */
+    /* Kid Switcher (Spacious, Wrapping, Never Clipped) */
     .kid-strip {
       display: flex;
       align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 3px 2px 6px;
-      scrollbar-width: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 6px 2px;
+      flex-shrink: 0;
     }
-    .kid-strip::-webkit-scrollbar { display: none; }
 
     .kid-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
+      gap: 8px;
+      padding: 9px 15px;
+      min-height: 42px;
       border-radius: 999px;
       background: #fff;
       border: 2.5px solid #fff;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.9rem;
+      line-height: 1.2;
       color: var(--ink);
       white-space: nowrap;
       transition: all 0.15s ease;
     }
 
+    .kid-chip .kid-ava {
+      font-size: 1.18rem;
+      line-height: 1;
+    }
+
     .kid-chip.active {
       background: var(--emerald);
       color: #fff;
-      transform: translateY(-1px);
       box-shadow: 0 4px 12px rgba(6, 95, 70, 0.25);
+    }
+
+    .kid-chip-edit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 0.74rem;
+      margin-left: 2px;
+      transition: background 0.15s ease;
+    }
+
+    .kid-chip-edit:hover {
+      background: rgba(255, 255, 255, 0.36);
     }
 
     .kid-chip.add-kid {
       border: 2px dashed #9CA3AF;
-      background: rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.78);
       color: var(--muted);
       box-shadow: none;
+      padding: 8px 14px;
     }
 
     /* Hero Wallet Summary (Earned Big on Top, Unpaid & Paid Below) */
@@ -910,7 +935,7 @@
       margin-bottom: 8px;
     }
 
-    /* Guide Grid (1 single emoji per card, bullets on own lines) */
+    /* Guide Grid */
     .guide-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -1031,7 +1056,7 @@
       border: 4px solid #fff;
       border-radius: 24px;
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       padding: 20px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
       animation: popIn 0.18s ease;
@@ -1079,7 +1104,7 @@
     }
     .key-btn:active { background: #E5E7EB; }
 
-    /* Toast & Confetti */
+    /* Toast */
     .toast {
       position: fixed;
       top: 16px;
@@ -1123,13 +1148,18 @@
         display: flex;
         flex-direction: column;
         gap: 14px;
-        width: 340px;
+        width: 348px;
         flex-shrink: 0;
         position: sticky;
         top: 18px;
         max-height: calc(100dvh - 36px);
         overflow-y: auto;
-        padding-right: 4px;
+        padding: 2px 6px 12px 2px;
+      }
+
+      /* Prevent any sidebar section from squishing vertically */
+      .sidebar > * {
+        flex-shrink: 0;
       }
 
       .main-area {
@@ -1248,21 +1278,25 @@
     </div>
   </div>
 
-  <!-- ADD KID MODAL -->
+  <!-- ADD / EDIT KID MODAL -->
   <div class="modal-backdrop" id="kidModal">
     <div class="modal-card">
-      <h3 style="margin:0 0 12px;">Add Kid Profile (Up to 5)</h3>
-      <div class="field" style="margin-bottom:10px;">
+      <h3 id="kidModalTitle" style="margin:0 0 12px;">Add Kid Profile (Up to 5)</h3>
+      <div class="field" style="margin-bottom:12px;">
         <label>Kid's Name</label>
-        <input id="newKidName" type="text" placeholder="e.g. Abang, Adek" maxlength="18" />
+        <input id="kidNameInput" type="text" placeholder="e.g. Abang, Adek" maxlength="18" />
       </div>
-      <div class="field" style="margin-bottom:14px;">
+      <div class="field" style="margin-bottom:10px;">
         <label>Pick Avatar Emoji</label>
         <div style="display:flex; gap:8px; flex-wrap:wrap;" id="avatarPicker"></div>
       </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label>Or Type Custom Emoji</label>
+        <input id="kidCustomEmoji" type="text" maxlength="4" placeholder="e.g. 🦋" oninput="TikoApp.onCustomEmojiInput(this.value)" />
+      </div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button class="pill-btn soft" onclick="TikoApp.closeModal('kidModal')">Cancel</button>
-        <button class="pill-btn emerald" onclick="TikoApp.saveNewKid()">Save Kid</button>
+        <button id="kidModalSaveBtn" class="pill-btn emerald" onclick="TikoApp.saveKid()">Save Kid</button>
       </div>
     </div>
   </div>
@@ -1311,7 +1345,7 @@
   messagingSenderId: "145162085281",
   appId: "1:145162085281:web:72994e99d291331f45a1e0",
   measurementId: "G-82EVKQDYY3"
-     };
+};
     // =========================================================================
 
     const IS_FIREBASE_CONFIGURED =
@@ -1331,7 +1365,7 @@
       googleProvider = new GoogleAuthProvider();
     }
 
-    // ---------- DATE HELPERS (Local Timezone / WIB Safe) ----------
+    // ---------- DATE HELPERS ----------
     function formatDateLocal(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -1386,7 +1420,7 @@
       { id: "cat_study", name: "Study & Habits", color: "#FEF3C7" }
     ];
 
-    const AVATARS = ["🦖", "🦊", "🐻", "🐱", "🐶", "🦄", "🦁", "🐼", "🐰", "🚀"];
+    const AVATARS = ["🦖", "🦊", "🐻", "🐱", "🐶", "🦄", "🦁", "🐼", "🐰", "🦉", "🐘", "🐬", "🦌", "🚀", "🌟"];
 
     function createStarterChores() {
       return [
@@ -1428,7 +1462,6 @@
             avatar: "🦖",
             chores: abangChores,
             logs: [
-              // 3 days ago: 100% approved & paid (Emerald dot)
               ...abangChores.map((c, idx) => ({
                 id: `log_d3_${idx}`,
                 choreId: c.id,
@@ -1440,13 +1473,10 @@
                 status: "paid",
                 payoutId: "pay_demo_1"
               })),
-              // 2 days ago: some approved, 1 pending (Orange + Yellow dots)
               { id: "log_d2_1", choreId: "ch_1", titleSnapshot: "Make the bed", emojiSnapshot: "🛏️", feeSnapshot: 2000, categoryId: "cat_room", date: d2, status: "approved", payoutId: null },
               { id: "log_d2_2", choreId: "ch_4", titleSnapshot: "Water the plants", emojiSnapshot: "🪴", feeSnapshot: 3000, categoryId: "cat_house", date: d2, status: "pending", payoutId: null },
-              // Yesterday: 1 pending, 1 approved (Orange + Yellow)
               { id: "log_d1_1", choreId: "ch_3", titleSnapshot: "Clear the table", emojiSnapshot: "🍽️", feeSnapshot: 2000, categoryId: "cat_kitchen", date: d1, status: "approved", payoutId: null },
               { id: "log_d1_2", choreId: "ch_5", titleSnapshot: "Read a book 15 mins", emojiSnapshot: "📚", feeSnapshot: 2000, categoryId: "cat_study", date: d1, status: "pending", payoutId: null },
-              // Today: 1 done waiting check
               { id: "log_t_1", choreId: "ch_1", titleSnapshot: "Make the bed", emojiSnapshot: "🛏️", feeSnapshot: 2000, categoryId: "cat_room", date: t, status: "pending", payoutId: null }
             ],
             payouts: [
@@ -1494,22 +1524,23 @@
 
     // ---------- APP RUNTIME STATE ----------
     const LOCAL_PREVIEW_KEY = "tikotask_preview_v1";
-    let currentUser = null; // Firebase Auth User or null (Preview Mode)
+    let currentUser = null;
     let state = loadLocalPreview();
     let ui = {
-      tab: "chores", // chores | wallet | manage | guide
+      tab: "chores",
       parentUnlocked: false,
       selectedDate: todayStr(),
       calMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
       mobileCalExpanded: false,
       filterCat: "all",
-      sortBy: "category", // category | todo | fee
+      sortBy: "category",
       selectedPayLogIds: new Set(),
       pinBuffer: "",
       pendingActionAfterPin: null,
       pickedAvatar: AVATARS[0],
+      editingKidId: null,
       editingChoreId: null,
-      syncState: "preview" // preview | syncing | synced | error
+      syncState: "preview"
     };
 
     function loadLocalPreview() {
@@ -1608,19 +1639,17 @@
     function getChoresForDate(kid, dateStr) {
       return kid.chores.filter(ch => {
         if (!ch.isActive) {
-          // Still show if there's an existing log on that date
           return kid.logs.some(l => l.choreId === ch.id && l.date === dateStr);
         }
         if (ch.repeatType === "once") {
           const hasLogToday = kid.logs.some(l => l.choreId === ch.id && l.date === dateStr);
           if (hasLogToday) return true;
-          // Carry-over until approved/paid on an earlier date
           const completedEarlier = kid.logs.some(
             l => l.choreId === ch.id && (l.status === "approved" || l.status === "paid") && l.date < dateStr
           );
           return !completedEarlier;
         }
-        return true; // daily
+        return true;
       });
     }
 
@@ -1688,12 +1717,20 @@
     }
 
     function renderKidStripHtml() {
-      const chips = state.kids.map(k => `
-        <button class="kid-chip ${k.id === activeKid().id ? "active" : ""}" onclick="TikoApp.selectKid('${k.id}')">
-          <span>${escHtml(k.avatar)}</span>
-          <span>${escHtml(k.name)}</span>
-        </button>
-      `).join("");
+      const currentId = activeKid().id;
+      const chips = state.kids.map(k => {
+        const isActive = k.id === currentId;
+        const quickEdit = isActive && ui.parentUnlocked
+          ? `<span class="kid-chip-edit" role="button" title="Edit Name & Avatar" onclick="event.stopPropagation(); TikoApp.openEditKid('${k.id}')">✏️</span>`
+          : "";
+        return `
+          <button class="kid-chip ${isActive ? "active" : ""}" onclick="TikoApp.selectKid('${k.id}')">
+            <span class="kid-ava">${escHtml(k.avatar)}</span>
+            <span>${escHtml(k.name)}</span>
+            ${quickEdit}
+          </button>
+        `;
+      }).join("");
 
       const addBtn = state.kids.length < 5
         ? `<button class="kid-chip add-kid" onclick="TikoApp.openAddKid()">+ Add</button>`
@@ -1734,10 +1771,9 @@
       const t = todayStr();
 
       if (compactWeekly && !ui.mobileCalExpanded) {
-        // 7-day weekly strip ending today or centered around selectedDate
         const [sy, sm, sd] = ui.selectedDate.split("-").map(Number);
         const selDt = new Date(sy, sm - 1, sd, 12, 0, 0);
-        const dow = selDt.getDay(); // 0=Sun
+        const dow = selDt.getDay();
         const sunday = shiftDate(ui.selectedDate, -dow);
         const dows = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -1771,7 +1807,6 @@
         `;
       }
 
-      // Full Monthly Grid
       const firstDow = new Date(year, month, 1).getDay();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const prevMonthDays = new Date(year, month, 0).getDate();
@@ -1861,10 +1896,8 @@
       const pendingAll = getPendingLogs(kid);
       let html = "";
 
-      // Mobile Calendar Wrapper
       html += `<div class="mobile-cal-wrap">${renderCalendarHtml(kid, true)}</div>`;
 
-      // Cross-Date Parent Check Queue (when Parent Mode Unlocked & has pending)
       if (ui.parentUnlocked && pendingAll.length > 0) {
         html += `
           <div class="queue-box">
@@ -1895,7 +1928,6 @@
         `;
       }
 
-      // Filter by Category (Category names shown here, NOT on chore cards!)
       const dayChores = getChoresForDate(kid, ui.selectedDate);
       const catPills = [
         `<button class="cat-pill ${ui.filterCat === "all" ? "active" : ""}" onclick="TikoApp.setFilterCat('all')">All (${dayChores.length})</button>`,
@@ -1933,7 +1965,6 @@
         </div>
       `;
 
-      // Filter & Sort Chores
       let visible = ui.filterCat === "all"
         ? [...dayChores]
         : dayChores.filter(ch => ch.categoryId === ui.filterCat);
@@ -1995,7 +2026,6 @@
           `;
         }).join("") + `</div>`;
       } else {
-        // TWO-TONE MINIMALIST STICKER CARD (No category text on card!)
         html += `<div class="chores-grid">` + visible.map(ch => {
           const cat = getCat(ch.categoryId);
           const log = getLog(kid, ch.id, ui.selectedDate);
@@ -2058,7 +2088,7 @@
         .filter(l => ui.selectedPayLogIds.has(l.id))
         .reduce((s, l) => s + (Number(l.feeSnapshot) || 0), 0);
 
-      let html = `
+      return `
         <div style="display:flex; flex-direction:column; gap:14px;">
           ${renderWalletSummaryHtml(kid)}
           <div class="sticker-panel">
@@ -2115,7 +2145,6 @@
           </div>
         </div>
       `;
-      return html;
     }
 
     function renderManageTab(kid) {
@@ -2228,14 +2257,20 @@
 
           <!-- KIDS & SETTINGS -->
           <div class="sticker-panel">
-            <div class="panel-title"><span>🧒 Kids (Up to 5) & Settings</span></div>
+            <div class="panel-title">
+              <span>🧒 Kids (${state.kids.length}/5) & Settings</span>
+              ${state.kids.length < 5 ? `<button class="pill-btn emerald" onclick="TikoApp.openAddKid()">+ Add Kid</button>` : ""}
+            </div>
             ${state.kids.map(k => `
               <div class="manage-list-item">
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-size:1.3rem;">${escHtml(k.avatar)}</span>
-                  <strong style="font-size:0.88rem;">${escHtml(k.name)}</strong>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="font-size:1.45rem; line-height:1;">${escHtml(k.avatar)}</span>
+                  <strong style="font-size:0.9rem;">${escHtml(k.name)}</strong>
                 </div>
-                ${state.kids.length > 1 ? `<button class="pill-btn danger" onclick="TikoApp.deleteKid('${k.id}')">Remove</button>` : `<span style="font-size:0.74rem; color:var(--muted);">Primary</span>`}
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button class="pill-btn soft" onclick="TikoApp.openEditKid('${k.id}')">✏️ Edit</button>
+                  ${state.kids.length > 1 ? `<button class="pill-btn danger" onclick="TikoApp.deleteKid('${k.id}')">Remove</button>` : ""}
+                </div>
               </div>
             `).join("")}
             <div class="form-grid" style="margin-top:12px; padding-top:12px; border-top:1px dashed #E5E7EB;">
@@ -2312,7 +2347,7 @@
               </div>
             </div>
             <p class="guide-text">
-              Add up to 5 kids and customize pastel categories in <strong>Manage</strong>. Sign in with <strong>Gmail</strong> anytime to automatically back up and restore your family board—no manual export needed!
+              Add up to 5 kids and customize names, avatars, and pastel categories in <strong>Manage</strong>. Sign in with <strong>Gmail</strong> anytime to automatically back up and restore your family board—no manual export needed!
             </p>
           </div>
         </div>
@@ -2331,7 +2366,6 @@
         ? `<button class="pill-btn amber" onclick="TikoApp.jumpToPending()">⏳ ${pendingCount} Waiting</button>`
         : "";
 
-      // Mobile Header
       document.getElementById("mobileHeader").innerHTML = `
         <div class="top-bar">
           ${renderBrandHtml()}
@@ -2344,7 +2378,6 @@
         ${ui.tab === "chores" ? renderWalletSummaryHtml(kid) : ""}
       `;
 
-      // Desktop/Tablet Sidebar
       document.getElementById("sidebar").innerHTML = `
         <div class="top-bar">
           ${renderBrandHtml()}
@@ -2362,7 +2395,6 @@
         ${renderCalendarHtml(kid, false)}
       `;
 
-      // Bottom Nav (Mobile)
       document.getElementById("bottomNav").innerHTML = `
         <button class="nav-btn ${ui.tab === "chores" ? "active" : ""}" onclick="TikoApp.setTab('chores')"><span class="ico">✨</span>Chores</button>
         <button class="nav-btn ${ui.tab === "wallet" ? "active" : ""}" onclick="TikoApp.setTab('wallet')"><span class="ico">💰</span>Wallet</button>
@@ -2372,7 +2404,6 @@
 
       updateSyncBanner();
 
-      // Main Tab Content
       const container = document.getElementById("tabContent");
       if (ui.tab === "chores") container.innerHTML = renderChoresTab(kid);
       else if (ui.tab === "wallet") container.innerHTML = renderWalletTab(kid);
@@ -2514,7 +2545,6 @@
         }
       },
 
-      // PIN & Parent Mode
       requireParent(afterFn = null) {
         if (ui.parentUnlocked) {
           if (afterFn) afterFn();
@@ -2572,7 +2602,6 @@
         document.getElementById(id).classList.remove("open");
       },
 
-      // Wallet Payout
       togglePayItem(logId) {
         if (ui.selectedPayLogIds.has(logId)) ui.selectedPayLogIds.delete(logId);
         else ui.selectedPayLogIds.add(logId);
@@ -2616,7 +2645,6 @@
         renderAll();
       },
 
-      // Manage Chores / Categories / Kids
       saveChore() {
         const title = document.getElementById("chTitle").value.trim();
         const emoji = document.getElementById("chEmoji").value.trim() || "⭐";
@@ -2680,11 +2708,33 @@
         renderAll();
       },
 
+      // ---------- ADD / EDIT KID PROFILE ----------
       openAddKid() {
         if (state.kids.length >= 5) return showToast("Maximum 5 kids reached!");
         const openForm = () => {
+          ui.editingKidId = null;
           ui.pickedAvatar = AVATARS[state.kids.length % AVATARS.length];
-          document.getElementById("newKidName").value = "";
+          document.getElementById("kidModalTitle").textContent = "Add Kid Profile (Up to 5)";
+          document.getElementById("kidModalSaveBtn").textContent = "Save Kid";
+          document.getElementById("kidNameInput").value = "";
+          document.getElementById("kidCustomEmoji").value = ui.pickedAvatar;
+          this.renderAvatarPicker();
+          document.getElementById("kidModal").classList.add("open");
+        };
+        if (!ui.parentUnlocked) this.requireParent(openForm);
+        else openForm();
+      },
+
+      openEditKid(kidId) {
+        const k = state.kids.find(x => x.id === kidId);
+        if (!k) return;
+        const openForm = () => {
+          ui.editingKidId = k.id;
+          ui.pickedAvatar = k.avatar || AVATARS[0];
+          document.getElementById("kidModalTitle").textContent = "Edit Kid Profile";
+          document.getElementById("kidModalSaveBtn").textContent = "Update Kid";
+          document.getElementById("kidNameInput").value = k.name;
+          document.getElementById("kidCustomEmoji").value = ui.pickedAvatar;
           this.renderAvatarPicker();
           document.getElementById("kidModal").classList.add("open");
         };
@@ -2694,7 +2744,7 @@
 
       renderAvatarPicker() {
         document.getElementById("avatarPicker").innerHTML = AVATARS.map(a => `
-          <button type="button" onclick="TikoApp.pickAvatar('${a}')" style="font-size:1.5rem; width:42px; height:42px; border-radius:12px; border:2.5px solid ${ui.pickedAvatar === a ? "var(--emerald)" : "#E5E7EB"}; background:${ui.pickedAvatar === a ? "#ECFDF5" : "#fff"};">
+          <button type="button" onclick="TikoApp.pickAvatar('${a}')" style="font-size:1.45rem; width:42px; height:42px; border-radius:12px; border:2.5px solid ${ui.pickedAvatar === a ? "var(--emerald)" : "#E5E7EB"}; background:${ui.pickedAvatar === a ? "#ECFDF5" : "#fff"};">
             ${a}
           </button>
         `).join("");
@@ -2702,24 +2752,47 @@
 
       pickAvatar(a) {
         ui.pickedAvatar = a;
+        document.getElementById("kidCustomEmoji").value = a;
         this.renderAvatarPicker();
       },
 
-      saveNewKid() {
-        const name = document.getElementById("newKidName").value.trim();
+      onCustomEmojiInput(val) {
+        const clean = val.trim();
+        if (clean) {
+          ui.pickedAvatar = clean;
+          this.renderAvatarPicker();
+        }
+      },
+
+      saveKid() {
+        const name = document.getElementById("kidNameInput").value.trim();
+        const customAva = document.getElementById("kidCustomEmoji").value.trim();
+        const finalAvatar = customAva || ui.pickedAvatar || "⭐";
         if (!name) return showToast("Enter kid's name");
-        const newKid = {
-          id: uid("kid"),
-          name,
-          avatar: ui.pickedAvatar,
-          chores: createStarterChores(),
-          logs: [],
-          payouts: []
-        };
-        state.kids.push(newKid);
-        state.activeKidId = newKid.id;
-        this.closeModal("kidModal");
-        showToast(`${name} added! 🎉`);
+
+        if (ui.editingKidId) {
+          const k = state.kids.find(x => x.id === ui.editingKidId);
+          if (k) {
+            k.name = name;
+            k.avatar = finalAvatar;
+          }
+          ui.editingKidId = null;
+          this.closeModal("kidModal");
+          showToast(`${name} updated! ✨`);
+        } else {
+          const newKid = {
+            id: uid("kid"),
+            name,
+            avatar: finalAvatar,
+            chores: createStarterChores(),
+            logs: [],
+            payouts: []
+          };
+          state.kids.push(newKid);
+          state.activeKidId = newKid.id;
+          this.closeModal("kidModal");
+          showToast(`${name} added! 🎉`);
+        }
         persistState();
         renderAll();
       },
@@ -2757,7 +2830,6 @@
         showToast("Board reset!");
       },
 
-      // ---------- FIREBASE GOOGLE AUTH ----------
       async signInGoogle() {
         if (!IS_FIREBASE_CONFIGURED) {
           document.getElementById("configModal").classList.add("open");
@@ -2801,7 +2873,6 @@
 
     window.TikoApp = TikoApp;
 
-    // ---------- FIREBASE AUTH LISTENER ----------
     function attachCloudListener(userUid) {
       if (unsubFirestore) unsubFirestore();
       unsubFirestore = onSnapshot(doc(db, "users", userUid), snap => {
@@ -2819,7 +2890,6 @@
       onAuthStateChanged(auth, async user => {
         if (user) {
           currentUser = user;
-          // Load instant cache first
           try {
             const cached = localStorage.getItem(`tikotask_cache_${user.uid}`);
             if (cached) state = JSON.parse(cached);
@@ -2853,7 +2923,6 @@
       });
     }
 
-    // Initial Render
     renderAll();
   </script>
 </body>
