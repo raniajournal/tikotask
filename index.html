@@ -1,0 +1,2860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TikoTask — Kids Chore Sticker Board</title>
+  <meta name="theme-color" content="#065F46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TikoTask" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icon-512.png" />
+  <link rel="apple-touch-icon" href="/icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #FFFDF7;
+      --dot: #E7DFCE;
+      --surface: #FFFFFF;
+      --ink: #1F2937;
+      --muted: #6B7280;
+      --emerald: #065F46;
+      --emerald-light: #ECFDF5;
+      --emerald-mid: #10B981;
+      --orange: #F97316;
+      --yellow: #EAB308;
+      --fee-bg: #FEF3C7;
+      --fee-ink: #92400E;
+      --danger: #DC2626;
+      --border: #E5E7EB;
+      --shadow-sticker: 0 5px 0 rgba(31, 41, 55, 0.08), 0 8px 18px rgba(31, 41, 55, 0.07);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .sidebar { display: none; }
+
+    .main-area {
+      flex: 1;
+      padding: 14px 14px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--emerald);
+      border: 3px solid #fff;
+      box-shadow: 0 3px 10px rgba(6, 95, 70, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--emerald);
+      line-height: 1;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* Pill Buttons */
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .pill-btn:active { transform: scale(0.96); }
+    .pill-btn.emerald { background: var(--emerald); color: #fff; }
+    .pill-btn.amber { background: #FEF3C7; color: #92400E; }
+    .pill-btn.soft { background: #F3F4F6; color: var(--ink); box-shadow: none; border-color: transparent; }
+    .pill-btn.danger { background: #FEE2E2; color: #991B1B; }
+
+    /* Preview / Sync Banner */
+    .sync-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #FEF9C3, #ECFDF5);
+      border: 3px solid #fff;
+      box-shadow: var(--shadow-sticker);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .sync-banner.synced {
+      background: #ECFDF5;
+      color: var(--emerald);
+    }
+
+    /* Kid Switcher */
+    .kid-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 3px 2px 6px;
+      scrollbar-width: none;
+    }
+    .kid-strip::-webkit-scrollbar { display: none; }
+
+    .kid-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2.5px solid #fff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--ink);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .kid-chip.active {
+      background: var(--emerald);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(6, 95, 70, 0.25);
+    }
+
+    .kid-chip.add-kid {
+      border: 2px dashed #9CA3AF;
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--muted);
+      box-shadow: none;
+    }
+
+    /* Hero Wallet Summary (Earned Big on Top, Unpaid & Paid Below) */
+    .wallet-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .earned-hero {
+      background: linear-gradient(135deg, #065F46 0%, #047857 100%);
+      color: #fff;
+      border: 3.5px solid #fff;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sticker);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .earned-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.88;
+    }
+
+    .earned-amount {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .sub-wallet-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mini-stat {
+      background: #fff;
+      border: 3px solid #fff;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .mini-stat.unpaid { background: #FFFBEB; }
+    .mini-stat.paid { background: #F0FDF4; }
+
+    .mini-stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-stat-val {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--ink);
+    }
+
+    /* Calendar Card */
+    .cal-card {
+      background: #fff;
+      border: 3.5px solid #fff;
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-sticker);
+    }
+
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 6px;
+    }
+
+    .cal-month-title {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+
+    .cal-nav-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #F3F4F6;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekdays span {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 2px 5px;
+      border-radius: 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: transparent;
+      min-height: 42px;
+      transition: all 0.12s ease;
+    }
+
+    .cal-day.other-month { opacity: 0.28; }
+    .cal-day.future { opacity: 0.42; }
+    .cal-day.today { background: #ECFDF5; color: var(--emerald); }
+    .cal-day.selected {
+      background: var(--emerald);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(6, 95, 70, 0.25);
+    }
+
+    .cal-day .day-dow {
+      font-size: 0.62rem;
+      font-weight: 700;
+      opacity: 0.7;
+      margin-bottom: 2px;
+    }
+
+    .dot-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 7px;
+      margin-top: 3px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .status-dot.orange { background: var(--orange); }
+    .status-dot.yellow { background: var(--yellow); }
+    .status-dot.emerald { background: var(--emerald-mid); }
+    .cal-day.selected .status-dot { border: 1px solid rgba(255,255,255,0.85); }
+
+    .cal-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #E5E7EB;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .cal-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Controls Bar (Filter, Sort, List/Card Toggle) */
+    .controls-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cat-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px 4px;
+      scrollbar-width: none;
+    }
+    .cat-filter-row::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .cat-pill.active {
+      border-color: var(--emerald);
+      background: #ECFDF5;
+      color: var(--emerald);
+    }
+
+    .cat-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0,0,0,0.12);
+      flex-shrink: 0;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sort-select {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 2px solid #fff;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: #fff;
+      padding: 3px;
+      border-radius: 11px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      gap: 2px;
+    }
+
+    .view-toggle button {
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .view-toggle button.active {
+      background: var(--emerald);
+      color: #fff;
+    }
+
+    /* Parent Cross-Date Check Queue */
+    .queue-box {
+      background: #FFFBEB;
+      border: 3.5px solid #fff;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sticker);
+    }
+
+    .queue-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .queue-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #92400E;
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      padding: 9px 12px;
+      border-radius: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      flex-wrap: wrap;
+    }
+
+    .queue-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .queue-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    /* Chore Board - LIST VIEW (Sticker Pill Style) */
+    .chores-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .chore-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 3.5px solid #fff;
+      border-radius: 20px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sticker);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.14s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .chore-pill::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 7px;
+      background: var(--cat-color, #DCEEFB);
+    }
+
+    .chore-pill.is-done {
+      background: var(--emerald);
+      color: #fff;
+    }
+
+    .chore-pill.is-done::before {
+      background: rgba(255,255,255,0.28);
+    }
+
+    .pill-check-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid #D1D5DB;
+      background: #F9FAFB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-left: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .chore-pill.is-done .pill-check-btn {
+      background: #fff;
+      border-color: #fff;
+      color: var(--emerald);
+    }
+
+    .pill-emoji {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--cat-color, #DCEEFB);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .chore-pill.is-done .pill-emoji {
+      background: rgba(255,255,255,0.18);
+    }
+
+    .pill-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pill-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .pill-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .pill-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .speak-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #F3F4F6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+    .speak-btn:active { transform: scale(0.9); }
+    .chore-pill.is-done .speak-btn {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+
+    .fee-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--fee-bg);
+      color: var(--fee-ink);
+      font-weight: 800;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    .chore-pill.is-done .fee-badge {
+      background: rgba(255,255,255,0.2);
+      color: #FEF08A;
+    }
+
+    /* Chore Board - CARD VIEW (Two-Tone Minimalist Sticker) */
+    .chores-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .chore-card {
+      background: #fff;
+      border: 4px solid #fff;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sticker);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.15s ease;
+    }
+
+    .chore-card.is-done {
+      border-color: var(--emerald);
+    }
+
+    .card-top {
+      background: var(--cat-color, #DCEEFB);
+      height: 102px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      position: relative;
+    }
+
+    .card-corner-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--emerald);
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .card-body {
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .card-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .card-title {
+      font-weight: 800;
+      font-size: 0.88rem;
+      line-height: 1.25;
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-done-btn {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 13px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      background: #F3F4F6;
+      color: var(--ink);
+      transition: all 0.15s ease;
+    }
+
+    .card-done-btn:hover { background: #E5E7EB; }
+    .card-done-btn.is-done {
+      background: var(--emerald);
+      color: #fff;
+    }
+
+    .parent-inline-btns {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .parent-inline-btns button {
+      flex: 1;
+      padding: 8px;
+      border-radius: 11px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .btn-approve { background: var(--emerald); color: #fff; }
+    .btn-retry { background: #FEE2E2; color: #991B1B; }
+
+    /* Sections (Wallet, Manage, Guide) */
+    .sticker-panel {
+      background: #fff;
+      border: 3.5px solid #fff;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sticker);
+    }
+
+    .panel-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pay-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px dashed #E5E7EB;
+    }
+    .pay-row:last-child { border-bottom: none; }
+
+    .pay-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--emerald);
+    }
+
+    .paid-stamp {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 2px solid var(--emerald);
+      color: var(--emerald);
+      font-size: 0.68rem;
+      font-weight: 800;
+      transform: rotate(-4deg);
+    }
+
+    /* Form Controls in Manage */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .field input, .field select {
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 2px solid #E5E7EB;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: #F9FAFB;
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--emerald);
+      background: #fff;
+    }
+
+    .manage-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #F9FAFB;
+      margin-bottom: 8px;
+    }
+
+    /* Guide Grid (1 single emoji per card, bullets on own lines) */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .guide-card {
+      background: #fff;
+      border: 3.5px solid #fff;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sticker);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .guide-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .guide-step-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--emerald);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .guide-card h3 {
+      margin: 2px 0 0;
+      font-size: 1.02rem;
+    }
+
+    .guide-text {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #4B5563;
+    }
+
+    .guide-bullets {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: #4B5563;
+      line-height: 1.45;
+    }
+
+    /* Bottom Nav (Mobile Portrait) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid #E5E7EB;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .nav-btn span.ico { font-size: 1.2rem; line-height: 1; }
+    .nav-btn.active {
+      background: #ECFDF5;
+      color: var(--emerald);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #fff;
+      border: 4px solid #fff;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      animation: popIn 0.18s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.93); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #D1D5DB;
+      background: #F9FAFB;
+    }
+
+    .pin-dot.filled {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .key-btn {
+      padding: 13px;
+      border-radius: 14px;
+      background: #F3F4F6;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .key-btn:active { background: #E5E7EB; }
+
+    /* Toast & Confetti */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--emerald);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      z-index: 200;
+      transition: transform 0.25s ease;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    /* TABLET LANDSCAPE / DESKTOP SPLIT VIEW */
+    @media (min-width: 860px) {
+      .app-shell {
+        flex-direction: row;
+        align-items: flex-start;
+        padding: 18px;
+        gap: 20px;
+      }
+
+      .mobile-header, .bottom-nav, .mobile-cal-wrap {
+        display: none !important;
+      }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        width: 340px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 18px;
+        max-height: calc(100dvh - 36px);
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+
+      .main-area {
+        padding: 0 0 36px;
+        min-width: 0;
+      }
+
+      .side-nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .side-nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: #fff;
+        border: 3px solid #fff;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .side-nav-btn.active {
+        background: var(--emerald);
+        color: #fff;
+      }
+
+      .chores-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .chores-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .guide-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">Saved!</div>
+
+  <div class="app-shell">
+    <!-- TABLET LANDSCAPE / DESKTOP SIDEBAR -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      <!-- MOBILE PORTRAIT HEADER -->
+      <header class="mobile-header" id="mobileHeader"></header>
+
+      <!-- SYNC / PREVIEW BANNER -->
+      <div id="syncBannerWrap"></div>
+
+      <!-- DYNAMIC TAB CONTENT -->
+      <section id="tabContent"></section>
+    </main>
+  </div>
+
+  <!-- MOBILE PORTRAIT BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottomNav"></nav>
+
+  <!-- PIN MODAL -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-card">
+      <div style="text-align:center;">
+        <div style="font-size:2rem;">🔒</div>
+        <h3 style="margin:6px 0 4px;">Parent Mode</h3>
+        <p id="pinHint" style="margin:0; font-size:0.82rem; color:var(--muted);">Enter 4-digit Parent PIN</p>
+      </div>
+      <div class="pin-dots" id="pinDots"></div>
+      <div class="keypad">
+        <button class="key-btn" onclick="TikoApp.pinPress('1')">1</button>
+        <button class="key-btn" onclick="TikoApp.pinPress('2')">2</button>
+        <button class="key-btn" onclick="TikoApp.pinPress('3')">3</button>
+        <button class="key-btn" onclick="TikoApp.pinPress('4')">4</button>
+        <button class="key-btn" onclick="TikoApp.pinPress('5')">5</button>
+        <button class="key-btn" onclick="TikoApp.pinPress('6')">6</button>
+        <button class="key-btn" onclick="TikoApp.pinPress('7')">7</button>
+        <button class="key-btn" onclick="TikoApp.pinPress('8')">8</button>
+        <button class="key-btn" onclick="TikoApp.pinPress('9')">9</button>
+        <button class="key-btn" onclick="TikoApp.closeModal('pinModal')" style="font-size:0.85rem;">Cancel</button>
+        <button class="key-btn" onclick="TikoApp.pinPress('0')">0</button>
+        <button class="key-btn" onclick="TikoApp.pinBack()">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONBOARDING MODAL (FIRST GMAIL LOGIN) -->
+  <div class="modal-backdrop" id="onboardModal">
+    <div class="modal-card">
+      <div style="text-align:center; margin-bottom:14px;">
+        <div style="font-size:2.2rem;">🎉</div>
+        <h3 style="margin:6px 0 4px;">Welcome to TikoTask!</h3>
+        <p id="onboardEmail" style="margin:0; font-size:0.82rem; color:var(--muted);"></p>
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>Set Your 4-Digit Parent PIN</label>
+        <input id="onboardPin" type="password" inputmode="numeric" maxlength="4" value="1234" placeholder="e.g. 1234" />
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="pill-btn emerald" style="justify-content:center; padding:12px;" onclick="TikoApp.finishOnboarding(true)">
+          ✨ Start with Sample English Chores (Recommended)
+        </button>
+        <button class="pill-btn soft" style="justify-content:center; padding:11px;" onclick="TikoApp.finishOnboarding(false)">
+          📄 Start Blank (Clean Board)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD KID MODAL -->
+  <div class="modal-backdrop" id="kidModal">
+    <div class="modal-card">
+      <h3 style="margin:0 0 12px;">Add Kid Profile (Up to 5)</h3>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Kid's Name</label>
+        <input id="newKidName" type="text" placeholder="e.g. Abang, Adek" maxlength="18" />
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>Pick Avatar Emoji</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="avatarPicker"></div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="pill-btn soft" onclick="TikoApp.closeModal('kidModal')">Cancel</button>
+        <button class="pill-btn emerald" onclick="TikoApp.saveNewKid()">Save Kid</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE CONFIG NOTICE MODAL -->
+  <div class="modal-backdrop" id="configModal">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px;">⚙️ Connect Firebase First</h3>
+      <p style="font-size:0.84rem; color:#4B5563; line-height:1.5; margin:0 0 12px;">
+        Paste your <strong>firebaseConfig</strong> inside <code>index.html</code> (from Firebase Console → Project Settings) to enable real <strong>Sign in with Gmail</strong> and automatic cloud backup.
+      </p>
+      <p style="font-size:0.8rem; color:var(--muted); margin:0 0 14px;">
+        Until then, you can keep testing all features in Preview Mode!
+      </p>
+      <button class="pill-btn emerald" style="width:100%; justify-content:center; padding:10px;" onclick="TikoApp.closeModal('configModal')">Got It!</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 👇 PASTE YOUR FIREBASE CONFIG HERE (dari Firebase Console → Project Settings)
+    // =========================================================================
+    const firebaseConfig = {
+  apiKey: "AIzaSyDkeBBG5oVsuIU2deV7QuEQxLj04JjwJ1Q",
+  authDomain: "tiko-task-app.firebaseapp.com",
+  projectId: "tiko-task-app",
+  storageBucket: "tiko-task-app.firebasestorage.app",
+  messagingSenderId: "145162085281",
+  appId: "1:145162085281:web:72994e99d291331f45a1e0",
+  measurementId: "G-82EVKQDYY3"
+     };
+    // =========================================================================
+
+    const IS_FIREBASE_CONFIGURED =
+      firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("PASTE_");
+
+    let fbApp = null;
+    let auth = null;
+    let db = null;
+    let googleProvider = null;
+    let unsubFirestore = null;
+    let saveTimer = null;
+
+    if (IS_FIREBASE_CONFIGURED) {
+      fbApp = initializeApp(firebaseConfig);
+      auth = getAuth(fbApp);
+      db = getFirestore(fbApp);
+      googleProvider = new GoogleAuthProvider();
+    }
+
+    // ---------- DATE HELPERS (Local Timezone / WIB Safe) ----------
+    function formatDateLocal(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function todayStr() {
+      return formatDateLocal(new Date());
+    }
+
+    function shiftDate(baseStr, deltaDays) {
+      const [y, m, d] = baseStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d, 12, 0, 0);
+      dt.setDate(dt.getDate() + deltaDays);
+      return formatDateLocal(dt);
+    }
+
+    function prettyDate(dateStr) {
+      const t = todayStr();
+      if (dateStr === t) return "Today";
+      if (dateStr === shiftDate(t, -1)) return "Yesterday";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function formatRp(n) {
+      const num = Number(n) || 0;
+      return "Rp " + num.toLocaleString("id-ID");
+    }
+
+    function escHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function uid(prefix = "id") {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    // ---------- DEFAULT DATA GENERATORS ----------
+    const DEFAULT_CATEGORIES = [
+      { id: "cat_room", name: "My Room", color: "#DCEEFB" },
+      { id: "cat_kitchen", name: "Kitchen", color: "#FCE7F3" },
+      { id: "cat_house", name: "Around the House", color: "#DCFCE7" },
+      { id: "cat_study", name: "Study & Habits", color: "#FEF3C7" }
+    ];
+
+    const AVATARS = ["🦖", "🦊", "🐻", "🐱", "🐶", "🦄", "🦁", "🐼", "🐰", "🚀"];
+
+    function createStarterChores() {
+      return [
+        { id: "ch_1", title: "Make the bed", emoji: "🛏️", categoryId: "cat_room", fee: 2000, repeatType: "daily", isActive: true },
+        { id: "ch_2", title: "Store shoes properly", emoji: "👟", categoryId: "cat_room", fee: 1000, repeatType: "daily", isActive: true },
+        { id: "ch_3", title: "Clear the table", emoji: "🍽️", categoryId: "cat_kitchen", fee: 2000, repeatType: "daily", isActive: true },
+        { id: "ch_4", title: "Water the plants", emoji: "🪴", categoryId: "cat_house", fee: 3000, repeatType: "daily", isActive: true },
+        { id: "ch_5", title: "Read a book 15 mins", emoji: "📚", categoryId: "cat_study", fee: 2000, repeatType: "daily", isActive: true },
+        { id: "ch_6", title: "Tidy up the toys", emoji: "🧸", categoryId: "cat_room", fee: 0, repeatType: "daily", isActive: true }
+      ];
+    }
+
+    function createPreviewState() {
+      const t = todayStr();
+      const d1 = shiftDate(t, -1);
+      const d2 = shiftDate(t, -2);
+      const d3 = shiftDate(t, -3);
+      const abangChores = createStarterChores();
+      const adekChores = [
+        { id: "ac_1", title: "Put away toys", emoji: "🧸", categoryId: "cat_room", fee: 1000, repeatType: "daily", isActive: true },
+        { id: "ac_2", title: "Brush teeth", emoji: "🪥", categoryId: "cat_study", fee: 0, repeatType: "daily", isActive: true },
+        { id: "ac_3", title: "Put plate in sink", emoji: "🥣", categoryId: "cat_kitchen", fee: 1000, repeatType: "daily", isActive: true }
+      ];
+
+      return {
+        version: 1,
+        startDate: d3,
+        settings: {
+          parentPin: "1234",
+          soundEnabled: true,
+          viewMode: "list"
+        },
+        categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+        activeKidId: "kid_1",
+        kids: [
+          {
+            id: "kid_1",
+            name: "Abang",
+            avatar: "🦖",
+            chores: abangChores,
+            logs: [
+              // 3 days ago: 100% approved & paid (Emerald dot)
+              ...abangChores.map((c, idx) => ({
+                id: `log_d3_${idx}`,
+                choreId: c.id,
+                titleSnapshot: c.title,
+                emojiSnapshot: c.emoji,
+                feeSnapshot: c.fee,
+                categoryId: c.categoryId,
+                date: d3,
+                status: "paid",
+                payoutId: "pay_demo_1"
+              })),
+              // 2 days ago: some approved, 1 pending (Orange + Yellow dots)
+              { id: "log_d2_1", choreId: "ch_1", titleSnapshot: "Make the bed", emojiSnapshot: "🛏️", feeSnapshot: 2000, categoryId: "cat_room", date: d2, status: "approved", payoutId: null },
+              { id: "log_d2_2", choreId: "ch_4", titleSnapshot: "Water the plants", emojiSnapshot: "🪴", feeSnapshot: 3000, categoryId: "cat_house", date: d2, status: "pending", payoutId: null },
+              // Yesterday: 1 pending, 1 approved (Orange + Yellow)
+              { id: "log_d1_1", choreId: "ch_3", titleSnapshot: "Clear the table", emojiSnapshot: "🍽️", feeSnapshot: 2000, categoryId: "cat_kitchen", date: d1, status: "approved", payoutId: null },
+              { id: "log_d1_2", choreId: "ch_5", titleSnapshot: "Read a book 15 mins", emojiSnapshot: "📚", feeSnapshot: 2000, categoryId: "cat_study", date: d1, status: "pending", payoutId: null },
+              // Today: 1 done waiting check
+              { id: "log_t_1", choreId: "ch_1", titleSnapshot: "Make the bed", emojiSnapshot: "🛏️", feeSnapshot: 2000, categoryId: "cat_room", date: t, status: "pending", payoutId: null }
+            ],
+            payouts: [
+              { id: "pay_demo_1", paidAt: d3, totalAmount: 10000, count: 5, note: "Weekly Cash Allowance" }
+            ]
+          },
+          {
+            id: "kid_2",
+            name: "Adek",
+            avatar: "🦊",
+            chores: adekChores,
+            logs: [
+              { id: "log_a_1", choreId: "ac_1", titleSnapshot: "Put away toys", emojiSnapshot: "🧸", feeSnapshot: 1000, categoryId: "cat_room", date: d1, status: "approved", payoutId: null }
+            ],
+            payouts: []
+          }
+        ]
+      };
+    }
+
+    function createFreshUserState(withSample, pin = "1234") {
+      const t = todayStr();
+      return {
+        version: 1,
+        startDate: t,
+        settings: {
+          parentPin: /^\d{4}$/.test(pin) ? pin : "1234",
+          soundEnabled: true,
+          viewMode: "list"
+        },
+        categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+        activeKidId: "kid_1",
+        kids: [
+          {
+            id: "kid_1",
+            name: "Kid 1",
+            avatar: "🦖",
+            chores: withSample ? createStarterChores() : [],
+            logs: [],
+            payouts: []
+          }
+        ]
+      };
+    }
+
+    // ---------- APP RUNTIME STATE ----------
+    const LOCAL_PREVIEW_KEY = "tikotask_preview_v1";
+    let currentUser = null; // Firebase Auth User or null (Preview Mode)
+    let state = loadLocalPreview();
+    let ui = {
+      tab: "chores", // chores | wallet | manage | guide
+      parentUnlocked: false,
+      selectedDate: todayStr(),
+      calMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+      mobileCalExpanded: false,
+      filterCat: "all",
+      sortBy: "category", // category | todo | fee
+      selectedPayLogIds: new Set(),
+      pinBuffer: "",
+      pendingActionAfterPin: null,
+      pickedAvatar: AVATARS[0],
+      editingChoreId: null,
+      syncState: "preview" // preview | syncing | synced | error
+    };
+
+    function loadLocalPreview() {
+      try {
+        const raw = localStorage.getItem(LOCAL_PREVIEW_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createPreviewState();
+    }
+
+    function persistState() {
+      if (currentUser && db) {
+        ui.syncState = "syncing";
+        updateSyncBanner();
+        localStorage.setItem(`tikotask_cache_${currentUser.uid}`, JSON.stringify(state));
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(async () => {
+          try {
+            await setDoc(doc(db, "users", currentUser.uid), {
+              data: state,
+              updatedAt: new Date().toISOString(),
+              email: currentUser.email || ""
+            });
+            ui.syncState = "synced";
+            updateSyncBanner();
+          } catch (err) {
+            console.error("Firestore save failed:", err);
+            ui.syncState = "error";
+            updateSyncBanner();
+          }
+        }, 300);
+      } else {
+        localStorage.setItem(LOCAL_PREVIEW_KEY, JSON.stringify(state));
+      }
+    }
+
+    // ---------- SOUND & TTS ----------
+    function playPop(type = "pop") {
+      if (!state.settings.soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        if (type === "chime") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.38);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.38);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(420, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(740, ctx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.14);
+        }
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Audio not supported on this browser");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    // ---------- CORE LOGIC HELPERS ----------
+    function activeKid() {
+      return state.kids.find(k => k.id === state.activeKidId) || state.kids[0];
+    }
+
+    function getCat(catId) {
+      return state.categories.find(c => c.id === catId) || { id: "none", name: "Other", color: "#E5E7EB" };
+    }
+
+    function getChoresForDate(kid, dateStr) {
+      return kid.chores.filter(ch => {
+        if (!ch.isActive) {
+          // Still show if there's an existing log on that date
+          return kid.logs.some(l => l.choreId === ch.id && l.date === dateStr);
+        }
+        if (ch.repeatType === "once") {
+          const hasLogToday = kid.logs.some(l => l.choreId === ch.id && l.date === dateStr);
+          if (hasLogToday) return true;
+          // Carry-over until approved/paid on an earlier date
+          const completedEarlier = kid.logs.some(
+            l => l.choreId === ch.id && (l.status === "approved" || l.status === "paid") && l.date < dateStr
+          );
+          return !completedEarlier;
+        }
+        return true; // daily
+      });
+    }
+
+    function getLog(kid, choreId, dateStr) {
+      return kid.logs.find(l => l.choreId === choreId && l.date === dateStr) || null;
+    }
+
+    function calcWallet(kid) {
+      let unpaid = 0;
+      let paid = 0;
+      kid.logs.forEach(l => {
+        const fee = Number(l.feeSnapshot) || 0;
+        if (l.status === "approved") unpaid += fee;
+        else if (l.status === "paid") paid += fee;
+      });
+      return { totalEarned: unpaid + paid, unpaid, paid };
+    }
+
+    function getPendingLogs(kid) {
+      return kid.logs
+        .filter(l => l.status === "pending")
+        .sort((a, b) => (a.date < b.date ? 1 : -1));
+    }
+
+    function getDayDots(kid, dateStr) {
+      const t = todayStr();
+      if (dateStr > t) return [];
+      const start = state.startDate || t;
+      const hasAnyLog = kid.logs.some(l => l.date === dateStr);
+      if (dateStr < start && !hasAnyLog) return [];
+
+      const chores = getChoresForDate(kid, dateStr);
+      if (!chores.length) return [];
+
+      let todo = 0;
+      let pending = 0;
+      let approved = 0;
+
+      chores.forEach(ch => {
+        const log = getLog(kid, ch.id, dateStr);
+        if (!log) todo++;
+        else if (log.status === "pending") pending++;
+        else approved++;
+      });
+
+      if (approved === chores.length) return ["emerald"];
+      const dots = [];
+      if (todo > 0) dots.push("orange");
+      if (pending > 0) dots.push("yellow");
+      return dots;
+    }
+
+    // ---------- RENDER COMPONENTS ----------
+    function renderBrandHtml() {
+      return `
+        <div class="brand">
+          <div class="brand-icon">
+            <img src="/icon-512.png" alt="TikoTask" onerror="this.style.display='none'; this.parentElement.innerHTML='✅';" />
+          </div>
+          <div>
+            <div class="brand-title font-display">TikoTask</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKidStripHtml() {
+      const chips = state.kids.map(k => `
+        <button class="kid-chip ${k.id === activeKid().id ? "active" : ""}" onclick="TikoApp.selectKid('${k.id}')">
+          <span>${escHtml(k.avatar)}</span>
+          <span>${escHtml(k.name)}</span>
+        </button>
+      `).join("");
+
+      const addBtn = state.kids.length < 5
+        ? `<button class="kid-chip add-kid" onclick="TikoApp.openAddKid()">+ Add</button>`
+        : "";
+
+      return `<div class="kid-strip">${chips}${addBtn}</div>`;
+    }
+
+    function renderWalletSummaryHtml(kid) {
+      const w = calcWallet(kid);
+      return `
+        <div class="wallet-summary">
+          <div class="earned-hero">
+            <div>
+              <div class="earned-label">🏆 Total Earned</div>
+              <div class="earned-amount">${formatRp(w.totalEarned)}</div>
+            </div>
+            <div style="font-size:2rem; opacity:0.9;">🌟</div>
+          </div>
+          <div class="sub-wallet-grid">
+            <div class="mini-stat unpaid">
+              <div class="mini-stat-label">⏳ Unpaid</div>
+              <div class="mini-stat-val">${formatRp(w.unpaid)}</div>
+            </div>
+            <div class="mini-stat paid">
+              <div class="mini-stat-label">💸 Paid</div>
+              <div class="mini-stat-val">${formatRp(w.paid)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalendarHtml(kid, compactWeekly = false) {
+      const year = ui.calMonth.getFullYear();
+      const month = ui.calMonth.getMonth();
+      const monthLabel = ui.calMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      const t = todayStr();
+
+      if (compactWeekly && !ui.mobileCalExpanded) {
+        // 7-day weekly strip ending today or centered around selectedDate
+        const [sy, sm, sd] = ui.selectedDate.split("-").map(Number);
+        const selDt = new Date(sy, sm - 1, sd, 12, 0, 0);
+        const dow = selDt.getDay(); // 0=Sun
+        const sunday = shiftDate(ui.selectedDate, -dow);
+        const dows = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+        const daysHtml = Array.from({ length: 7 }, (_, i) => {
+          const ds = shiftDate(sunday, i);
+          const dayNum = Number(ds.split("-")[2]);
+          const dots = getDayDots(kid, ds);
+          const cls = [
+            "cal-day",
+            ds === t ? "today" : "",
+            ds === ui.selectedDate ? "selected" : "",
+            ds > t ? "future" : ""
+          ].join(" ");
+          return `
+            <button class="${cls}" onclick="TikoApp.selectDate('${ds}')">
+              <span class="day-dow">${dows[i]}</span>
+              <span>${dayNum}</span>
+              <span class="dot-row">${dots.map(c => `<span class="status-dot ${c}"></span>`).join("")}</span>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="cal-card">
+            <div class="cal-head">
+              <span class="cal-month-title">📅 ${monthLabel}</span>
+              <button class="pill-btn soft" style="padding:5px 10px;" onclick="TikoApp.toggleMobileCal()">Month ▾</button>
+            </div>
+            <div class="cal-grid">${daysHtml}</div>
+          </div>
+        `;
+      }
+
+      // Full Monthly Grid
+      const firstDow = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prevMonthDays = new Date(year, month, 0).getDate();
+      const cells = [];
+
+      for (let i = firstDow - 1; i >= 0; i--) {
+        const d = prevMonthDays - i;
+        const ds = formatDateLocal(new Date(year, month - 1, d));
+        cells.push({ ds, d, other: true });
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = formatDateLocal(new Date(year, month, d));
+        cells.push({ ds, d, other: false });
+      }
+      while (cells.length % 7 !== 0) {
+        const idx = cells.length - (firstDow + daysInMonth) + 1;
+        const ds = formatDateLocal(new Date(year, month + 1, idx));
+        cells.push({ ds, d: idx, other: true });
+      }
+
+      const cellsHtml = cells.map(c => {
+        const dots = getDayDots(kid, c.ds);
+        const cls = [
+          "cal-day",
+          c.other ? "other-month" : "",
+          c.ds === t ? "today" : "",
+          c.ds === ui.selectedDate ? "selected" : "",
+          c.ds > t ? "future" : ""
+        ].join(" ");
+        return `
+          <button class="${cls}" onclick="TikoApp.selectDate('${c.ds}')">
+            <span>${c.d}</span>
+            <span class="dot-row">${dots.map(col => `<span class="status-dot ${col}"></span>`).join("")}</span>
+          </button>
+        `;
+      }).join("");
+
+      const collapseBtn = compactWeekly
+        ? `<button class="pill-btn soft" style="padding:4px 9px;" onclick="TikoApp.toggleMobileCal()">Week ▴</button>`
+        : "";
+
+      return `
+        <div class="cal-card">
+          <div class="cal-head">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="cal-nav-btn" onclick="TikoApp.shiftMonth(-1)">‹</button>
+              <span class="cal-month-title">${monthLabel}</span>
+              <button class="cal-nav-btn" onclick="TikoApp.shiftMonth(1)">›</button>
+            </div>
+            ${collapseBtn}
+          </div>
+          <div class="cal-weekdays">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="cal-grid">${cellsHtml}</div>
+          <div class="cal-legend">
+            <span><i class="status-dot orange"></i> To Do</span>
+            <span><i class="status-dot yellow"></i> Waiting Check</span>
+            <span><i class="status-dot emerald"></i> All Approved</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateSyncBanner() {
+      const wrap = document.getElementById("syncBannerWrap");
+      if (!wrap) return;
+      if (currentUser) {
+        const badge = ui.syncState === "syncing" ? "🔄 Syncing..." : ui.syncState === "error" ? "⚠️ Sync issue" : "☁️ Auto-Synced";
+        wrap.innerHTML = `
+          <div class="sync-banner synced">
+            <span>${badge} • <strong>${escHtml(currentUser.email)}</strong></span>
+            <button class="pill-btn soft" onclick="TikoApp.signOutGoogle()">Sign Out</button>
+          </div>
+        `;
+      } else {
+        wrap.innerHTML = `
+          <div class="sync-banner">
+            <span>✨ <strong>Preview Mode</strong> — Try it out, then sign in to save & sync your family board.</span>
+            <button class="pill-btn emerald" onclick="TikoApp.signInGoogle()">Sign in with Gmail</button>
+          </div>
+        `;
+      }
+    }
+
+    function renderChoresTab(kid) {
+      const pendingAll = getPendingLogs(kid);
+      let html = "";
+
+      // Mobile Calendar Wrapper
+      html += `<div class="mobile-cal-wrap">${renderCalendarHtml(kid, true)}</div>`;
+
+      // Cross-Date Parent Check Queue (when Parent Mode Unlocked & has pending)
+      if (ui.parentUnlocked && pendingAll.length > 0) {
+        html += `
+          <div class="queue-box">
+            <div class="queue-head">
+              <div class="queue-title">⏳ Needs Parent Check (${pendingAll.length})</div>
+              <button class="pill-btn emerald" onclick="TikoApp.approveAllPending()">✓ Approve All (${pendingAll.length})</button>
+            </div>
+            <div class="queue-list">
+              ${pendingAll.map(l => `
+                <div class="queue-item">
+                  <div class="queue-info">
+                    <span style="font-size:1.3rem;">${escHtml(l.emojiSnapshot || "⭐")}</span>
+                    <div>
+                      <div style="font-weight:800; font-size:0.86rem;">${escHtml(l.titleSnapshot)}</div>
+                      <div style="font-size:0.74rem; color:var(--muted); font-weight:600;">
+                        ${prettyDate(l.date)} • ${l.feeSnapshot > 0 ? formatRp(l.feeSnapshot) : "Daily Habit"}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="queue-actions">
+                    <button class="pill-btn emerald" onclick="TikoApp.approveLog('${l.id}')">✓ Approve</button>
+                    <button class="pill-btn danger" onclick="TikoApp.retryLog('${l.id}')">↺ Retry</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      // Filter by Category (Category names shown here, NOT on chore cards!)
+      const dayChores = getChoresForDate(kid, ui.selectedDate);
+      const catPills = [
+        `<button class="cat-pill ${ui.filterCat === "all" ? "active" : ""}" onclick="TikoApp.setFilterCat('all')">All (${dayChores.length})</button>`,
+        ...state.categories.map(c => {
+          const cnt = dayChores.filter(ch => ch.categoryId === c.id).length;
+          return `
+            <button class="cat-pill ${ui.filterCat === c.id ? "active" : ""}" onclick="TikoApp.setFilterCat('${c.id}')">
+              <span class="cat-swatch" style="background:${escHtml(c.color)}"></span>
+              <span>${escHtml(c.name)} (${cnt})</span>
+            </button>
+          `;
+        })
+      ].join("");
+
+      html += `
+        <div class="controls-bar">
+          <div class="cat-filter-row">${catPills}</div>
+          <div class="toolbar-row">
+            <div class="date-heading">
+              <span>${prettyDate(ui.selectedDate)}</span>
+              ${ui.selectedDate !== todayStr() ? `<button class="pill-btn soft" style="padding:4px 9px; font-size:0.72rem;" onclick="TikoApp.selectDate('${todayStr()}')">Back to Today</button>` : ""}
+            </div>
+            <div class="toolbar-right">
+              <select class="sort-select" onchange="TikoApp.setSort(this.value)">
+                <option value="category" ${ui.sortBy === "category" ? "selected" : ""}>Sort: Category</option>
+                <option value="todo" ${ui.sortBy === "todo" ? "selected" : ""}>Sort: To Do First</option>
+                <option value="fee" ${ui.sortBy === "fee" ? "selected" : ""}>Sort: Highest Fee</option>
+              </select>
+              <div class="view-toggle">
+                <button class="${state.settings.viewMode === "list" ? "active" : ""}" onclick="TikoApp.setViewMode('list')">☰ List</button>
+                <button class="${state.settings.viewMode === "card" ? "active" : ""}" onclick="TikoApp.setViewMode('card')">⊞ Card</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Filter & Sort Chores
+      let visible = ui.filterCat === "all"
+        ? [...dayChores]
+        : dayChores.filter(ch => ch.categoryId === ui.filterCat);
+
+      const catOrder = new Map(state.categories.map((c, idx) => [c.id, idx]));
+      visible.sort((a, b) => {
+        if (ui.sortBy === "fee") return (b.fee || 0) - (a.fee || 0);
+        if (ui.sortBy === "todo") {
+          const la = getLog(kid, a.id, ui.selectedDate) ? 1 : 0;
+          const lb = getLog(kid, b.id, ui.selectedDate) ? 1 : 0;
+          return la - lb;
+        }
+        return (catOrder.get(a.categoryId) ?? 99) - (catOrder.get(b.categoryId) ?? 99);
+      });
+
+      if (!visible.length) {
+        html += `<div class="sticker-panel empty-state">No chores here yet! Unlock 🔒 Parent Mode → Manage to add chores.</div>`;
+        return html;
+      }
+
+      if (state.settings.viewMode === "list") {
+        html += `<div class="chores-list">` + visible.map(ch => {
+          const cat = getCat(ch.categoryId);
+          const log = getLog(kid, ch.id, ui.selectedDate);
+          const isDone = !!log;
+          const statusLabel = !log
+            ? ""
+            : log.status === "pending"
+            ? "⏳ Waiting Parent Check"
+            : log.status === "paid"
+            ? "⭐ Approved • Paid"
+            : "⭐ Approved";
+
+          const feeTag = ch.fee > 0
+            ? `<span class="fee-badge">+${formatRp(ch.fee)}</span>`
+            : `<span class="fee-badge">⭐</span>`;
+
+          const actionArea = ui.parentUnlocked && log && log.status === "pending"
+            ? `<button class="pill-btn" style="background:#fff; color:var(--emerald); padding:6px 10px;" onclick="TikoApp.approveLog('${log.id}')">✓</button>
+               <button class="pill-btn danger" style="padding:6px 9px;" onclick="TikoApp.retryLog('${log.id}')">↺</button>`
+            : ``;
+
+          return `
+            <div class="chore-pill ${isDone ? "is-done" : ""}" style="--cat-color:${escHtml(cat.color)};">
+              <button class="pill-check-btn" onclick="TikoApp.toggleChoreDone('${ch.id}')" aria-label="Mark Done">
+                ${isDone ? "✓" : ""}
+              </button>
+              <div class="pill-emoji">${escHtml(ch.emoji || "⭐")}</div>
+              <div class="pill-main" onclick="TikoApp.toggleChoreDone('${ch.id}')" style="cursor:pointer;">
+                <div class="pill-title">${escHtml(ch.title)}</div>
+                ${statusLabel ? `<div class="pill-sub">${statusLabel}</div>` : ""}
+              </div>
+              <div class="pill-right">
+                ${actionArea}
+                <button class="speak-btn" onclick="TikoApp.speak('${escHtml(ch.title).replace(/'/g, "\\'")}')" title="Pronounce">🔊</button>
+                ${feeTag}
+              </div>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      } else {
+        // TWO-TONE MINIMALIST STICKER CARD (No category text on card!)
+        html += `<div class="chores-grid">` + visible.map(ch => {
+          const cat = getCat(ch.categoryId);
+          const log = getLog(kid, ch.id, ui.selectedDate);
+          const isDone = !!log;
+          const feeTag = ch.fee > 0
+            ? `<span class="fee-badge">+${formatRp(ch.fee)}</span>`
+            : `<span class="fee-badge">⭐</span>`;
+
+          let bottomBtn = "";
+          if (ui.parentUnlocked && log && log.status === "pending") {
+            bottomBtn = `
+              <div class="parent-inline-btns">
+                <button class="btn-approve" onclick="TikoApp.approveLog('${log.id}')">✓ Approve</button>
+                <button class="btn-retry" onclick="TikoApp.retryLog('${log.id}')">↺ Retry</button>
+              </div>
+            `;
+          } else {
+            const label = !log
+              ? "Done!"
+              : log.status === "pending"
+              ? "✓ Done • Waiting"
+              : "⭐ Approved";
+            bottomBtn = `
+              <button class="card-done-btn ${isDone ? "is-done" : ""}" onclick="TikoApp.toggleChoreDone('${ch.id}')">
+                ${label}
+              </button>
+            `;
+          }
+
+          return `
+            <div class="chore-card ${isDone ? "is-done" : ""}" style="--cat-color:${escHtml(cat.color)};">
+              <div class="card-top">
+                <span>${escHtml(ch.emoji || "⭐")}</span>
+                ${isDone ? `<span class="card-corner-badge">✓</span>` : ""}
+              </div>
+              <div class="card-body">
+                <div class="card-row">
+                  <button class="speak-btn" onclick="TikoApp.speak('${escHtml(ch.title).replace(/'/g, "\\'")}')" title="Pronounce">🔊</button>
+                  <div class="card-title">${escHtml(ch.title)}</div>
+                </div>
+                <div class="card-meta">
+                  ${feeTag}
+                </div>
+                ${bottomBtn}
+              </div>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      return html;
+    }
+
+    function renderWalletTab(kid) {
+      const unpaidLogs = kid.logs
+        .filter(l => l.status === "approved" && (Number(l.feeSnapshot) || 0) > 0)
+        .sort((a, b) => (a.date < b.date ? 1 : -1));
+
+      const selectedSum = unpaidLogs
+        .filter(l => ui.selectedPayLogIds.has(l.id))
+        .reduce((s, l) => s + (Number(l.feeSnapshot) || 0), 0);
+
+      let html = `
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          ${renderWalletSummaryHtml(kid)}
+          <div class="sticker-panel">
+            <div class="panel-title">
+              <span>💰 Ready to Pay Out (${unpaidLogs.length})</span>
+              ${ui.parentUnlocked && unpaidLogs.length > 0 ? `
+                <button class="pill-btn soft" onclick="TikoApp.toggleSelectAllPay()">
+                  ${ui.selectedPayLogIds.size === unpaidLogs.length ? "Unselect All" : "Select All"}
+                </button>
+              ` : ""}
+            </div>
+            ${!unpaidLogs.length
+              ? `<div class="empty-state">All approved allowance has been paid! 🎉</div>`
+              : unpaidLogs.map(l => `
+                <label class="pay-row" style="cursor:${ui.parentUnlocked ? "pointer" : "default"};">
+                  ${ui.parentUnlocked ? `<input type="checkbox" ${ui.selectedPayLogIds.has(l.id) ? "checked" : ""} onchange="TikoApp.togglePayItem('${l.id}')" />` : `<span>⭐</span>`}
+                  <span style="font-size:1.25rem;">${escHtml(l.emojiSnapshot || "⭐")}</span>
+                  <div style="flex:1;">
+                    <div style="font-weight:800; font-size:0.88rem;">${escHtml(l.titleSnapshot)}</div>
+                    <div style="font-size:0.74rem; color:var(--muted);">${prettyDate(l.date)}</div>
+                  </div>
+                  <span class="fee-badge">${formatRp(l.feeSnapshot)}</span>
+                </label>
+              `).join("")
+            }
+            ${unpaidLogs.length > 0 ? (
+              ui.parentUnlocked
+                ? `<div style="margin-top:14px; display:flex; justify-content:flex-end;">
+                    <button class="pill-btn emerald" style="padding:11px 16px; font-size:0.86rem;" ${selectedSum === 0 ? "disabled style='opacity:0.45;'" : ""} onclick="TikoApp.markSelectedAsPaid()">
+                      💸 Mark Selected as Paid (${formatRp(selectedSum)})
+                    </button>
+                  </div>`
+                : `<div style="margin-top:12px; text-align:center;">
+                    <button class="pill-btn amber" onclick="TikoApp.requireParent()">🔒 Unlock Parent Mode to Pay Out</button>
+                  </div>`
+            ) : ""}
+          </div>
+
+          <div class="sticker-panel">
+            <div class="panel-title"><span>🧾 Payout History</span></div>
+            ${!kid.payouts.length
+              ? `<div class="empty-state">No payouts recorded yet.</div>`
+              : [...kid.payouts].reverse().map(p => `
+                <div class="pay-row">
+                  <div style="flex:1;">
+                    <div style="font-weight:800; font-size:0.88rem;">${escHtml(p.note || "Allowance Paid")}</div>
+                    <div style="font-size:0.74rem; color:var(--muted);">${prettyDate(p.paidAt)} • ${p.count} chores</div>
+                  </div>
+                  <span class="paid-stamp">PAID! 💸</span>
+                  <strong style="color:var(--emerald); font-family:'Fredoka',sans-serif;">${formatRp(p.totalAmount)}</strong>
+                </div>
+              `).join("")
+            }
+          </div>
+        </div>
+      `;
+      return html;
+    }
+
+    function renderManageTab(kid) {
+      if (!ui.parentUnlocked) {
+        return `
+          <div class="sticker-panel" style="text-align:center; padding:34px 18px;">
+            <div style="font-size:2.6rem;">🔒</div>
+            <h3 style="margin:10px 0 6px;">Parent Area Locked</h3>
+            <p style="color:var(--muted); font-size:0.86rem; margin:0 0 16px;">
+              Unlock Parent Mode to add chores, set fees, edit categories, and manage kids.
+            </p>
+            <button class="pill-btn emerald" style="padding:11px 20px;" onclick="TikoApp.requireParent()">
+              🔓 Unlock with PIN
+            </button>
+          </div>
+        `;
+      }
+
+      const editCh = ui.editingChoreId ? kid.chores.find(c => c.id === ui.editingChoreId) : null;
+
+      return `
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <!-- ADD / EDIT CHORE -->
+          <div class="sticker-panel">
+            <div class="panel-title">
+              <span>${editCh ? "✏️ Edit Chore" : "➕ Add Chore"} for ${escHtml(kid.avatar)} ${escHtml(kid.name)}</span>
+              ${editCh ? `<button class="pill-btn soft" onclick="TikoApp.cancelEditChore()">Cancel</button>` : ""}
+            </div>
+            <div class="form-grid">
+              <div class="field full">
+                <label>Chore Title (English)</label>
+                <input id="chTitle" type="text" placeholder="e.g. Fold the clothes" value="${escHtml(editCh?.title || "")}" />
+              </div>
+              <div class="field">
+                <label>Emoji Sticker</label>
+                <input id="chEmoji" type="text" maxlength="4" value="${escHtml(editCh?.emoji || "🧹")}" />
+              </div>
+              <div class="field">
+                <label>Fee (Rp — put 0 for habit)</label>
+                <input id="chFee" type="number" min="0" step="500" value="${editCh ? editCh.fee : 2000}" />
+              </div>
+              <div class="field">
+                <label>Category (Color)</label>
+                <select id="chCat">
+                  ${state.categories.map(c => `<option value="${c.id}" ${editCh?.categoryId === c.id ? "selected" : ""}>${escHtml(c.name)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label>Repeat Schedule</label>
+                <select id="chRepeat">
+                  <option value="daily" ${editCh?.repeatType !== "once" ? "selected" : ""}>Daily (Resets each day)</option>
+                  <option value="once" ${editCh?.repeatType === "once" ? "selected" : ""}>Once (Carries over until done)</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+              <button class="pill-btn emerald" style="padding:10px 18px;" onclick="TikoApp.saveChore()">
+                ${editCh ? "💾 Update Chore" : "➕ Add to Sticker Board"}
+              </button>
+            </div>
+          </div>
+
+          <!-- CHORE LIST -->
+          <div class="sticker-panel">
+            <div class="panel-title"><span>📋 ${escHtml(kid.name)}'s Chore List (${kid.chores.filter(c => c.isActive).length})</span></div>
+            ${kid.chores.filter(c => c.isActive).map(ch => {
+              const cat = getCat(ch.categoryId);
+              return `
+                <div class="manage-list-item">
+                  <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                    <span style="width:34px; height:34px; border-radius:50%; background:${escHtml(cat.color)}; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;">${escHtml(ch.emoji)}</span>
+                    <div style="min-width:0;">
+                      <div style="font-weight:800; font-size:0.86rem;">${escHtml(ch.title)}</div>
+                      <div style="font-size:0.72rem; color:var(--muted);">${escHtml(cat.name)} • ${ch.fee > 0 ? formatRp(ch.fee) : "Rp 0 (Habit)"} • ${ch.repeatType === "once" ? "Once" : "Daily"}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:5px;">
+                    <button class="pill-btn soft" onclick="TikoApp.startEditChore('${ch.id}')">✏️</button>
+                    <button class="pill-btn danger" onclick="TikoApp.deleteChore('${ch.id}')">🗑️</button>
+                  </div>
+                </div>
+              `;
+            }).join("") || `<div class="empty-state">No chores added yet.</div>`}
+          </div>
+
+          <!-- CATEGORIES -->
+          <div class="sticker-panel">
+            <div class="panel-title"><span>🎨 Categories & Pastel Colors</span></div>
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div class="field">
+                <label>New Category Name</label>
+                <input id="newCatName" type="text" placeholder="e.g. Pets" />
+              </div>
+              <div class="field">
+                <label>Pastel Color</label>
+                <input id="newCatColor" type="color" value="#E0E7FF" style="height:40px; padding:3px;" />
+              </div>
+            </div>
+            <button class="pill-btn emerald" style="margin-bottom:12px;" onclick="TikoApp.addCategory()">+ Add Category</button>
+            ${state.categories.map(c => `
+              <div class="manage-list-item">
+                <div style="display:flex; align-items:center; gap:9px;">
+                  <span class="cat-swatch" style="width:20px; height:20px; background:${escHtml(c.color)}"></span>
+                  <strong style="font-size:0.86rem;">${escHtml(c.name)}</strong>
+                </div>
+                ${state.categories.length > 1 ? `<button class="pill-btn danger" onclick="TikoApp.deleteCategory('${c.id}')">🗑️</button>` : ""}
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- KIDS & SETTINGS -->
+          <div class="sticker-panel">
+            <div class="panel-title"><span>🧒 Kids (Up to 5) & Settings</span></div>
+            ${state.kids.map(k => `
+              <div class="manage-list-item">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:1.3rem;">${escHtml(k.avatar)}</span>
+                  <strong style="font-size:0.88rem;">${escHtml(k.name)}</strong>
+                </div>
+                ${state.kids.length > 1 ? `<button class="pill-btn danger" onclick="TikoApp.deleteKid('${k.id}')">Remove</button>` : `<span style="font-size:0.74rem; color:var(--muted);">Primary</span>`}
+              </div>
+            `).join("")}
+            <div class="form-grid" style="margin-top:12px; padding-top:12px; border-top:1px dashed #E5E7EB;">
+              <div class="field">
+                <label>Change 4-Digit Parent PIN</label>
+                <input id="setPinInput" type="password" inputmode="numeric" maxlength="4" value="${escHtml(state.settings.parentPin)}" />
+              </div>
+              <div class="field" style="justify-content:flex-end;">
+                <button class="pill-btn emerald" style="height:40px; justify-content:center;" onclick="TikoApp.updatePin()">Save PIN</button>
+              </div>
+            </div>
+            <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="pill-btn soft" onclick="TikoApp.toggleSound()">
+                ${state.settings.soundEnabled ? "🔊 Sound Effects: ON" : "🔇 Sound Effects: OFF"}
+              </button>
+              <button class="pill-btn danger" onclick="TikoApp.resetSampleData()">🔄 Reset Sample Data</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGuideTab() {
+      return `
+        <div class="guide-grid">
+          <div class="guide-card">
+            <div class="guide-head">
+              <div class="guide-icon-box" style="background:#DCEEFB;">🔊</div>
+              <div>
+                <div class="guide-step-tag">Step 1</div>
+                <h3>How Kids Use It</h3>
+              </div>
+            </div>
+            <p class="guide-text">
+              Tap the speaker icon to hear the English chore pronounced aloud, then tap <strong>Done!</strong> The sticker turns Deep Emerald green while waiting for a parent check.
+            </p>
+          </div>
+
+          <div class="guide-card">
+            <div class="guide-head">
+              <div class="guide-icon-box" style="background:#FEF3C7;">📅</div>
+              <div>
+                <div class="guide-step-tag">Step 2</div>
+                <h3>Calendar Dot Colors</h3>
+              </div>
+            </div>
+            <ul class="guide-bullets">
+              <li>🟠 <strong>Orange</strong> = chores still To Do on that day.</li>
+              <li>🟡 <strong>Yellow</strong> = done by kid, waiting for Parent Check.</li>
+              <li>🟢 <strong>Emerald</strong> = 100% completed and approved!</li>
+              <li>Tap any date to view or catch up.</li>
+            </ul>
+          </div>
+
+          <div class="guide-card">
+            <div class="guide-head">
+              <div class="guide-icon-box" style="background:#DCFCE7;">🔒</div>
+              <div>
+                <div class="guide-step-tag">Step 3</div>
+                <h3>Parent Check & Pay</h3>
+              </div>
+            </div>
+            <p class="guide-text">
+              Tap <strong>Parent</strong> (Demo PIN: <code>1234</code>) to see all pending chores across any date in one queue. Tap <strong>Approve</strong>, then cash out allowance in <strong>Wallet</strong> using <strong>Mark Selected as Paid</strong>.
+            </p>
+          </div>
+
+          <div class="guide-card">
+            <div class="guide-head">
+              <div class="guide-icon-box" style="background:#EDE9FE;">🧒</div>
+              <div>
+                <div class="guide-step-tag">Step 4</div>
+                <h3>Kids, Categories & Gmail Sync</h3>
+              </div>
+            </div>
+            <p class="guide-text">
+              Add up to 5 kids and customize pastel categories in <strong>Manage</strong>. Sign in with <strong>Gmail</strong> anytime to automatically back up and restore your family board—no manual export needed!
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const kid = activeKid();
+      const pendingCount = getPendingLogs(kid).length;
+
+      const parentBtn = ui.parentUnlocked
+        ? `<button class="pill-btn emerald" onclick="TikoApp.lockParent()">🔓 Parent ON</button>`
+        : `<button class="pill-btn" onclick="TikoApp.requireParent()">🔒 Parent</button>`;
+
+      const waitingBtn = pendingCount > 0
+        ? `<button class="pill-btn amber" onclick="TikoApp.jumpToPending()">⏳ ${pendingCount} Waiting</button>`
+        : "";
+
+      // Mobile Header
+      document.getElementById("mobileHeader").innerHTML = `
+        <div class="top-bar">
+          ${renderBrandHtml()}
+          <div class="top-actions">
+            ${waitingBtn}
+            ${parentBtn}
+          </div>
+        </div>
+        ${renderKidStripHtml()}
+        ${ui.tab === "chores" ? renderWalletSummaryHtml(kid) : ""}
+      `;
+
+      // Desktop/Tablet Sidebar
+      document.getElementById("sidebar").innerHTML = `
+        <div class="top-bar">
+          ${renderBrandHtml()}
+          ${parentBtn}
+        </div>
+        ${renderKidStripHtml()}
+        ${renderWalletSummaryHtml(kid)}
+        ${waitingBtn ? `<div style="display:flex;">${waitingBtn}</div>` : ""}
+        <div class="side-nav">
+          <button class="side-nav-btn ${ui.tab === "chores" ? "active" : ""}" onclick="TikoApp.setTab('chores')">✨ Chores</button>
+          <button class="side-nav-btn ${ui.tab === "wallet" ? "active" : ""}" onclick="TikoApp.setTab('wallet')">💰 Wallet</button>
+          <button class="side-nav-btn ${ui.tab === "manage" ? "active" : ""}" onclick="TikoApp.setTab('manage')">⚙️ Manage</button>
+          <button class="side-nav-btn ${ui.tab === "guide" ? "active" : ""}" onclick="TikoApp.setTab('guide')">❓ Guide</button>
+        </div>
+        ${renderCalendarHtml(kid, false)}
+      `;
+
+      // Bottom Nav (Mobile)
+      document.getElementById("bottomNav").innerHTML = `
+        <button class="nav-btn ${ui.tab === "chores" ? "active" : ""}" onclick="TikoApp.setTab('chores')"><span class="ico">✨</span>Chores</button>
+        <button class="nav-btn ${ui.tab === "wallet" ? "active" : ""}" onclick="TikoApp.setTab('wallet')"><span class="ico">💰</span>Wallet</button>
+        <button class="nav-btn ${ui.tab === "manage" ? "active" : ""}" onclick="TikoApp.setTab('manage')"><span class="ico">⚙️</span>Manage</button>
+        <button class="nav-btn ${ui.tab === "guide" ? "active" : ""}" onclick="TikoApp.setTab('guide')"><span class="ico">❓</span>Guide</button>
+      `;
+
+      updateSyncBanner();
+
+      // Main Tab Content
+      const container = document.getElementById("tabContent");
+      if (ui.tab === "chores") container.innerHTML = renderChoresTab(kid);
+      else if (ui.tab === "wallet") container.innerHTML = renderWalletTab(kid);
+      else if (ui.tab === "manage") container.innerHTML = renderManageTab(kid);
+      else container.innerHTML = renderGuideTab();
+    }
+
+    // ---------- PUBLIC ACTIONS ----------
+    const TikoApp = {
+      setTab(tab) {
+        ui.tab = tab;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      },
+
+      selectKid(kidId) {
+        state.activeKidId = kidId;
+        ui.selectedPayLogIds.clear();
+        ui.editingChoreId = null;
+        persistState();
+        renderAll();
+      },
+
+      selectDate(ds) {
+        ui.selectedDate = ds;
+        const [y, m] = ds.split("-").map(Number);
+        ui.calMonth = new Date(y, m - 1, 1);
+        renderAll();
+      },
+
+      shiftMonth(delta) {
+        ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() + delta, 1);
+        renderAll();
+      },
+
+      toggleMobileCal() {
+        ui.mobileCalExpanded = !ui.mobileCalExpanded;
+        renderAll();
+      },
+
+      setFilterCat(catId) {
+        ui.filterCat = catId;
+        renderAll();
+      },
+
+      setSort(val) {
+        ui.sortBy = val;
+        renderAll();
+      },
+
+      setViewMode(mode) {
+        state.settings.viewMode = mode;
+        persistState();
+        renderAll();
+      },
+
+      speak(text) {
+        speakText(text);
+      },
+
+      toggleChoreDone(choreId) {
+        const kid = activeKid();
+        const ch = kid.chores.find(c => c.id === choreId);
+        if (!ch) return;
+        const existingIdx = kid.logs.findIndex(l => l.choreId === choreId && l.date === ui.selectedDate);
+
+        if (existingIdx >= 0) {
+          const existing = kid.logs[existingIdx];
+          if (existing.status === "pending") {
+            kid.logs.splice(existingIdx, 1);
+            playPop("pop");
+            showToast("Unchecked");
+          } else {
+            showToast("Already approved by Parent! ⭐");
+            return;
+          }
+        } else {
+          kid.logs.push({
+            id: uid("log"),
+            choreId: ch.id,
+            titleSnapshot: ch.title,
+            emojiSnapshot: ch.emoji,
+            feeSnapshot: Number(ch.fee) || 0,
+            categoryId: ch.categoryId,
+            date: ui.selectedDate,
+            status: "pending",
+            payoutId: null
+          });
+          playPop("pop");
+          showToast("Great job! Waiting for Parent Check ⏳");
+        }
+        persistState();
+        renderAll();
+      },
+
+      approveLog(logId) {
+        const kid = activeKid();
+        const log = kid.logs.find(l => l.id === logId);
+        if (!log) return;
+        log.status = "approved";
+        playPop("chime");
+        showToast("Approved! ⭐");
+        persistState();
+        renderAll();
+      },
+
+      approveAllPending() {
+        const kid = activeKid();
+        let count = 0;
+        kid.logs.forEach(l => {
+          if (l.status === "pending") {
+            l.status = "approved";
+            count++;
+          }
+        });
+        if (count > 0) {
+          playPop("chime");
+          showToast(`Approved ${count} chores! 🎉`);
+          persistState();
+          renderAll();
+        }
+      },
+
+      retryLog(logId) {
+        const kid = activeKid();
+        kid.logs = kid.logs.filter(l => l.id !== logId);
+        playPop("pop");
+        showToast("Sent back to To Do ↺");
+        persistState();
+        renderAll();
+      },
+
+      jumpToPending() {
+        ui.tab = "chores";
+        if (!ui.parentUnlocked) {
+          this.requireParent(() => renderAll());
+        } else {
+          renderAll();
+        }
+      },
+
+      // PIN & Parent Mode
+      requireParent(afterFn = null) {
+        if (ui.parentUnlocked) {
+          if (afterFn) afterFn();
+          return;
+        }
+        ui.pinBuffer = "";
+        ui.pendingActionAfterPin = afterFn;
+        document.getElementById("pinHint").textContent = currentUser
+          ? "Enter your 4-digit Parent PIN"
+          : "Enter 4-digit Parent PIN (Demo: 1234)";
+        this.renderPinDots();
+        document.getElementById("pinModal").classList.add("open");
+      },
+
+      lockParent() {
+        ui.parentUnlocked = false;
+        showToast("Parent Mode Locked 🔒");
+        renderAll();
+      },
+
+      renderPinDots() {
+        document.getElementById("pinDots").innerHTML = [0, 1, 2, 3]
+          .map(i => `<span class="pin-dot ${i < ui.pinBuffer.length ? "filled" : ""}"></span>`)
+          .join("");
+      },
+
+      pinPress(digit) {
+        if (ui.pinBuffer.length >= 4) return;
+        ui.pinBuffer += digit;
+        this.renderPinDots();
+        if (ui.pinBuffer.length === 4) {
+          if (ui.pinBuffer === state.settings.parentPin) {
+            ui.parentUnlocked = true;
+            this.closeModal("pinModal");
+            playPop("chime");
+            showToast("Parent Mode Unlocked 🔓");
+            const fn = ui.pendingActionAfterPin;
+            ui.pendingActionAfterPin = null;
+            if (fn) fn();
+            renderAll();
+          } else {
+            showToast("Wrong PIN! Try again");
+            ui.pinBuffer = "";
+            setTimeout(() => this.renderPinDots(), 180);
+          }
+        }
+      },
+
+      pinBack() {
+        ui.pinBuffer = ui.pinBuffer.slice(0, -1);
+        this.renderPinDots();
+      },
+
+      closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      },
+
+      // Wallet Payout
+      togglePayItem(logId) {
+        if (ui.selectedPayLogIds.has(logId)) ui.selectedPayLogIds.delete(logId);
+        else ui.selectedPayLogIds.add(logId);
+        renderAll();
+      },
+
+      toggleSelectAllPay() {
+        const kid = activeKid();
+        const unpaidIds = kid.logs
+          .filter(l => l.status === "approved" && (Number(l.feeSnapshot) || 0) > 0)
+          .map(l => l.id);
+        if (ui.selectedPayLogIds.size === unpaidIds.length) ui.selectedPayLogIds.clear();
+        else ui.selectedPayLogIds = new Set(unpaidIds);
+        renderAll();
+      },
+
+      markSelectedAsPaid() {
+        const kid = activeKid();
+        const ids = [...ui.selectedPayLogIds];
+        if (!ids.length) return;
+        let total = 0;
+        const payId = uid("pay");
+        kid.logs.forEach(l => {
+          if (ids.includes(l.id) && l.status === "approved") {
+            l.status = "paid";
+            l.payoutId = payId;
+            total += Number(l.feeSnapshot) || 0;
+          }
+        });
+        kid.payouts.push({
+          id: payId,
+          paidAt: todayStr(),
+          totalAmount: total,
+          count: ids.length,
+          note: "Allowance Paid"
+        });
+        ui.selectedPayLogIds.clear();
+        playPop("chime");
+        showToast(`Paid ${formatRp(total)}! 💸`);
+        persistState();
+        renderAll();
+      },
+
+      // Manage Chores / Categories / Kids
+      saveChore() {
+        const title = document.getElementById("chTitle").value.trim();
+        const emoji = document.getElementById("chEmoji").value.trim() || "⭐";
+        const fee = Math.max(0, Number(document.getElementById("chFee").value) || 0);
+        const categoryId = document.getElementById("chCat").value;
+        const repeatType = document.getElementById("chRepeat").value;
+        if (!title) return showToast("Please enter a chore title");
+
+        const kid = activeKid();
+        if (ui.editingChoreId) {
+          const ch = kid.chores.find(c => c.id === ui.editingChoreId);
+          if (ch) Object.assign(ch, { title, emoji, fee, categoryId, repeatType });
+          ui.editingChoreId = null;
+          showToast("Chore updated!");
+        } else {
+          kid.chores.push({ id: uid("ch"), title, emoji, fee, categoryId, repeatType, isActive: true });
+          showToast("Chore added! ✨");
+        }
+        persistState();
+        renderAll();
+      },
+
+      startEditChore(id) {
+        ui.editingChoreId = id;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      },
+
+      cancelEditChore() {
+        ui.editingChoreId = null;
+        renderAll();
+      },
+
+      deleteChore(id) {
+        const kid = activeKid();
+        const ch = kid.chores.find(c => c.id === id);
+        if (ch) ch.isActive = false;
+        showToast("Chore removed");
+        persistState();
+        renderAll();
+      },
+
+      addCategory() {
+        const name = document.getElementById("newCatName").value.trim();
+        const color = document.getElementById("newCatColor").value;
+        if (!name) return showToast("Enter category name");
+        state.categories.push({ id: uid("cat"), name, color });
+        showToast("Category added 🎨");
+        persistState();
+        renderAll();
+      },
+
+      deleteCategory(id) {
+        if (state.categories.length <= 1) return;
+        state.categories = state.categories.filter(c => c.id !== id);
+        const fallbackId = state.categories[0].id;
+        state.kids.forEach(k => k.chores.forEach(ch => {
+          if (ch.categoryId === id) ch.categoryId = fallbackId;
+        }));
+        persistState();
+        renderAll();
+      },
+
+      openAddKid() {
+        if (state.kids.length >= 5) return showToast("Maximum 5 kids reached!");
+        const openForm = () => {
+          ui.pickedAvatar = AVATARS[state.kids.length % AVATARS.length];
+          document.getElementById("newKidName").value = "";
+          this.renderAvatarPicker();
+          document.getElementById("kidModal").classList.add("open");
+        };
+        if (!ui.parentUnlocked) this.requireParent(openForm);
+        else openForm();
+      },
+
+      renderAvatarPicker() {
+        document.getElementById("avatarPicker").innerHTML = AVATARS.map(a => `
+          <button type="button" onclick="TikoApp.pickAvatar('${a}')" style="font-size:1.5rem; width:42px; height:42px; border-radius:12px; border:2.5px solid ${ui.pickedAvatar === a ? "var(--emerald)" : "#E5E7EB"}; background:${ui.pickedAvatar === a ? "#ECFDF5" : "#fff"};">
+            ${a}
+          </button>
+        `).join("");
+      },
+
+      pickAvatar(a) {
+        ui.pickedAvatar = a;
+        this.renderAvatarPicker();
+      },
+
+      saveNewKid() {
+        const name = document.getElementById("newKidName").value.trim();
+        if (!name) return showToast("Enter kid's name");
+        const newKid = {
+          id: uid("kid"),
+          name,
+          avatar: ui.pickedAvatar,
+          chores: createStarterChores(),
+          logs: [],
+          payouts: []
+        };
+        state.kids.push(newKid);
+        state.activeKidId = newKid.id;
+        this.closeModal("kidModal");
+        showToast(`${name} added! 🎉`);
+        persistState();
+        renderAll();
+      },
+
+      deleteKid(id) {
+        if (state.kids.length <= 1) return;
+        state.kids = state.kids.filter(k => k.id !== id);
+        state.activeKidId = state.kids[0].id;
+        persistState();
+        renderAll();
+      },
+
+      updatePin() {
+        const p = document.getElementById("setPinInput").value.trim();
+        if (!/^\d{4}$/.test(p)) return showToast("PIN must be 4 digits");
+        state.settings.parentPin = p;
+        showToast("Parent PIN updated 🔒");
+        persistState();
+      },
+
+      toggleSound() {
+        state.settings.soundEnabled = !state.settings.soundEnabled;
+        persistState();
+        renderAll();
+      },
+
+      resetSampleData() {
+        if (!confirm("Reset board back to sample starter data?")) return;
+        state = currentUser
+          ? createFreshUserState(true, state.settings.parentPin)
+          : createPreviewState();
+        ui.selectedDate = todayStr();
+        persistState();
+        renderAll();
+        showToast("Board reset!");
+      },
+
+      // ---------- FIREBASE GOOGLE AUTH ----------
+      async signInGoogle() {
+        if (!IS_FIREBASE_CONFIGURED) {
+          document.getElementById("configModal").classList.add("open");
+          return;
+        }
+        try {
+          await signInWithPopup(auth, googleProvider);
+        } catch (err) {
+          if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
+            await signInWithRedirect(auth, googleProvider);
+          } else if (err.code !== "auth/popup-closed-by-user") {
+            showToast("Sign-in error: " + err.code);
+          }
+        }
+      },
+
+      async signOutGoogle() {
+        if (unsubFirestore) {
+          unsubFirestore();
+          unsubFirestore = null;
+        }
+        if (auth) await signOut(auth);
+        currentUser = null;
+        ui.parentUnlocked = false;
+        ui.syncState = "preview";
+        state = loadLocalPreview();
+        renderAll();
+        showToast("Signed out — Preview Mode");
+      },
+
+      async finishOnboarding(withSample) {
+        const pin = document.getElementById("onboardPin").value.trim();
+        state = createFreshUserState(withSample, pin);
+        this.closeModal("onboardModal");
+        persistState();
+        attachCloudListener(currentUser.uid);
+        renderAll();
+        showToast("Your family board is ready! 🎉");
+      }
+    };
+
+    window.TikoApp = TikoApp;
+
+    // ---------- FIREBASE AUTH LISTENER ----------
+    function attachCloudListener(userUid) {
+      if (unsubFirestore) unsubFirestore();
+      unsubFirestore = onSnapshot(doc(db, "users", userUid), snap => {
+        if (snap.exists() && snap.data()?.data) {
+          state = snap.data().data;
+          localStorage.setItem(`tikotask_cache_${userUid}`, JSON.stringify(state));
+          ui.syncState = "synced";
+          renderAll();
+        }
+      });
+    }
+
+    if (IS_FIREBASE_CONFIGURED && auth) {
+      getRedirectResult(auth).catch(() => {});
+      onAuthStateChanged(auth, async user => {
+        if (user) {
+          currentUser = user;
+          // Load instant cache first
+          try {
+            const cached = localStorage.getItem(`tikotask_cache_${user.uid}`);
+            if (cached) state = JSON.parse(cached);
+          } catch (e) {}
+          renderAll();
+
+          try {
+            const ref = doc(db, "users", user.uid);
+            const snap = await getDoc(ref);
+            if (snap.exists() && snap.data()?.data) {
+              state = snap.data().data;
+              ui.syncState = "synced";
+              attachCloudListener(user.uid);
+              renderAll();
+              showToast(`Welcome back, ${user.displayName || "Parent"}!`);
+            } else {
+              document.getElementById("onboardEmail").textContent = user.email;
+              document.getElementById("onboardModal").classList.add("open");
+            }
+          } catch (err) {
+            console.error(err);
+            ui.syncState = "error";
+            updateSyncBanner();
+          }
+        } else {
+          currentUser = null;
+          ui.syncState = "preview";
+          state = loadLocalPreview();
+          renderAll();
+        }
+      });
+    }
+
+    // Initial Render
+    renderAll();
+  </script>
+</body>
+</html>
